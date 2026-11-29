@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TITIK BERAT — the physics sandbox workshop</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, "Segoe UI", sans-serif;
+    background: #171226;
+    color: #f2ead8;
+    display: grid;
+    grid-template-columns: 216px 1064px;
+    grid-template-rows: 64px 656px;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+  }
+  /* ---- sidebar ---- */
+  #side {
+    grid-row: 1 / 3;
+    background: #221a38;
+    border-right: 3px solid #0f0b1e;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #logo { font-size: 21px; font-weight: 900; letter-spacing: 0.5px; color: #ffd23e; line-height: 1.05; }
+  #logo small { display: block; font-size: 10.5px; color: #b9aed6; font-weight: 600; letter-spacing: 1.2px; margin-top: 3px; }
+  .side-title { font-size: 10px; letter-spacing: 1.6px; color: #8f83b8; font-weight: 700; margin-top: 6px; }
+  #tools { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  button {
+    font: inherit;
+    color: #f2ead8;
+    background: #352a55;
+    border: 2px solid #171126;
+    border-radius: 8px;
+    padding: 6px 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  button:hover { background: #453672; }
+  button.active { background: #ffd23e; color: #221a08; border-color: #a86e00; }
+  button kbd {
+    float: right;
+    font-size: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-family: inherit;
+  }
+  #materials { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .swatch { height: 34px; border-radius: 8px; position: relative; padding: 0; }
+  .swatch span {
+    position: absolute; left: 0; right: 0; bottom: 1px;
+    font-size: 8.5px; font-weight: 800; text-align: center; color: rgba(20, 12, 4, 0.85);
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .swatch.active { outline: 3px solid #ffd23e; outline-offset: 1px; }
+  #gravity {
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    background: #352a55; color: #f2ead8;
+    border: 2px solid #171126; border-radius: 8px; padding: 6px;
+    width: 100%;
+  }
+  #share-code {
+    width: 100%; font-size: 10px; font-family: ui-monospace, monospace;
+    background: #171126; color: #9fd8ff; border: 2px solid #352a55;
+    border-radius: 8px; padding: 5px; resize: none; height: 44px;
+  }
+  .row { display: flex; gap: 5px; }
+  .row button { flex: 1; text-align: center; }
+  /* ---- top bar ---- */
+  #top {
+    background: #2b2145;
+    border-bottom: 3px solid #0f0b1e;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+  }
+  #top .spacer { flex: 1; }
+  #banner {
+    grid-column: 2;
+    position: absolute;
+  }
+  #stage { position: relative; width: 1064px; height: 656px; }
+  canvas { display: block; }
+  #banner {
+    position: absolute;
+    left: 14px; top: 10px;
+    max-width: 620px;
+    background: rgba(18, 12, 34, 0.82);
+    border: 2px solid rgba(255, 210, 62, 0.65);
+    border-radius: 10px;
+    padding: 8px 12px;
+    pointer-events: none;
+  }
+  #banner strong { display: block; font-size: 16.5px; color: #ffd23e; letter-spacing: 0.3px; }
+  #banner span { display: block; font-size: 12px; color: #efe8ff; margin-top: 2px; line-height: 1.35; }
+  #hud {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 12px;
+    background: rgba(18, 12, 34, 0.78);
+    font-size: 12px; font-weight: 600;
+    pointer-events: none;
+  }
+  #hint { color: #cfc4ee; }
+  #status { color: #ffd23e; white-space: nowrap; margin-left: 14px; }
+</style>
+</head>
+<body>
+  <aside id="side">
+    <div id="logo">TITIK BERAT<small>PHYSICS SANDBOX WORKSHOP</small></div>
+    <div class="side-title">TOOLS</div>
+    <div id="tools"></div>
+    <div class="side-title">MATERIAL</div>
+    <div id="materials"></div>
+    <div class="side-title">WORLD</div>
+    <select id="gravity"></select>
+    <div class="row">
+      <button id="btn-slow">🐌 Slow-mo</button>
+      <button id="btn-balance">◆ Titik Berat</button>
+    </div>
+    <div class="row">
+      <button id="btn-replay">👻 Replay</button>
+      <button id="btn-undo">↩ Undo</button>
+    </div>
+    <div class="side-title">SHARE THIS BUILD</div>
+    <textarea id="share-code" placeholder="TB1-… build code"></textarea>
+    <div class="row">
+      <button id="btn-share">⧉ Copy code</button>
+      <button id="btn-import">⤵ Import</button>
+    </div>
+    <div class="row">
+      <button id="btn-clear">🗑 Clear yard</button>
+    </div>
+  </aside>
+  <header id="top">
+    <button data-mode="free" class="active">🏭 Free Workshop</button>
+    <button data-mode="antar-bintang">★ 1 Star Delivery</button>
+    <button data-mode="roboh-menara">★ 2 Topple Tower</button>
+    <button data-mode="bandul-bintang">★ 3 Star Pendulum</button>
+    <div class="spacer"></div>
+    <button id="btn-bombs">💥 Detonate</button>
+    <button id="btn-pause">⏸ Pause</button>
+  </header>
+  <div id="stage">
+    <canvas id="yard" width="1064" height="656"></canvas>
+    <div id="banner"><strong>TITIK BERAT</strong><span>Loading the yard…</span></div>
+    <div id="hud"><span id="hint">Pick a tool, pick a material, build something worth breaking.</span><span id="status"></span></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
